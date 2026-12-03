@@ -65,15 +65,13 @@ SAMPLE_RATE = 16000
 END_PADDING = (np.random.default_rng(0).standard_normal(int(1.5 * SAMPLE_RATE))
                * 10 ** (-80 / 20)).astype(np.float32)
 
-# EXPERIMENT (off by default; ml/notebooks/12_onset_experiment.ipynb measures it).
-# The same quiet noise, but *before* the recording. On correctly recited learner
-# clips that open with a hamza (ٱلْحَمْدُ, ٱلرَّحْمَٰنِ, ٱهْدِنَا ...), the
-# decoder dropped that opening ء in 46 of 171 -- and a lost ء is reported as a
-# makhraj mistake on the very first word. If the cause is the streaming encoder
-# starting cold on speech with no context before it, a short lead-in should
-# recover it. Timestamps are shifted back so callers still see recording time.
-# Only the upload path (_decode) uses it; the live socket would need the same
-# change before this is switched on in production.
+# MEASURED AND REJECTED -- kept off. The same quiet noise, but *before* the
+# recording, to test whether the opening ء is lost because the streaming encoder
+# starts cold. Over the 773 labelled learner clips (notebook 12) 0.5 s cut false
+# alarms 40.2% -> 38.0% but also cut caught mistakes 72.9% -> 67.4%: it costs
+# more real detections than false ones. The opening-ء case is handled by
+# tajweed_diff.ONSET_HAMZA_TOLERANT instead. The switch remains so the
+# measurement can be repeated.
 LEAD_PADDING_SECONDS = float(os.environ.get("MAKHARIJ_LEAD_PADDING_SECONDS", "0"))
 LEAD_PADDING = (np.random.default_rng(1).standard_normal(int(LEAD_PADDING_SECONDS * SAMPLE_RATE))
                 * 10 ** (-80 / 20)).astype(np.float32)
