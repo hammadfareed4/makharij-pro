@@ -4,6 +4,7 @@ import '../../../../models/quran_script.dart';
 import '../../../../models/tajweed_error.dart';
 import '../../../../models/tajweed_word_info.dart';
 import '../../../../services/service_locator.dart';
+import '../../../../shared/widgets/makhraj_diagram.dart';
 import '../../../../theme/app_colors.dart';
 import '../../../../theme/app_radii.dart';
 import '../../../../theme/app_spacing.dart';
@@ -87,7 +88,8 @@ class _WordTajweedSheetState extends State<WordTajweedSheet> {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
             AppSpacing.screenPadding, AppSpacing.sm, AppSpacing.screenPadding, AppSpacing.lg),
-        child: Column(
+        child: SingleChildScrollView(
+          child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -116,6 +118,7 @@ class _WordTajweedSheetState extends State<WordTajweedSheet> {
               },
             ),
           ],
+          ),
         ),
       ),
     );
@@ -167,7 +170,28 @@ class _Detail extends StatelessWidget {
             color: AppColors.surfaceAlt,
             borderRadius: AppRadii.mdRadius,
           ),
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Where the word's opening letter is made, lit up on a side view
+              // of the head. Reference only: it shows the correct makhraj, not
+              // where any reciter actually produced the sound.
+              Center(
+                child: MakhrajDiagram(
+                  highlighted: {
+                    info.makhrajId,
+                    if (info.rules.contains('ghunnah')) 'khayshum',
+                  },
+                  secondary: {
+                    ...info.makhrajSet,
+                    if (info.maddLength > 0) 'jawf',
+                  },
+                  velumLowered: info.rules.contains('ghunnah'),
+                  size: 200,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Row(
             children: [
               Expanded(
                 child: Column(
@@ -199,6 +223,8 @@ class _Detail extends StatelessWidget {
                       style: AppTypography.arabicWord(
                           fontSize: 18, color: AppColors.primaryDark)),
                 ),
+            ],
+              ),
             ],
           ),
         ),
